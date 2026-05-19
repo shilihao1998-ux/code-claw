@@ -1,0 +1,48 @@
+{
+  "agent": {
+    "provider": "minimax",
+    "defaultPrompt": "请说明你想让我处理的任务；如果要生成或运行 Java 单测，请提供项目路径、目标类和目标方法。",
+    "systemPrompt": ""
+  },
+  "minimax": {
+    "apiKey": "YOUR_MINIMAX_API_KEY",
+    "baseUrl": "https://api.minimaxi.com",
+    "model": "MiniMax-M2.7"
+  },
+  "deepseek": {
+    "apiKey": "YOUR_DEEPSEEK_API_KEY",
+    "baseUrl": "https://api.deepseek.com",
+    "model": "deepseek-v4-flash"
+  },
+  "codex": {
+    "path": "/path/to/codex"
+  },
+  "maven": {
+    "path": "mvn",
+    "settingsPath": "/tmp/local-maven-settings.xml",
+    "localRepository": "/path/to/local/maven/repository",
+    "offline": true
+  },
+  "java": {
+    "home": "/path/to/jdk"
+  },
+  "logs": {
+    "root": "/path/to/application/logs"
+  },
+  "project": {
+    "allowedRoots": [
+      "/path/to/projects"
+    ]
+  },
+  "repair": {
+    "enabled": false,
+    "provider": "codex-cli",
+    "checkProvider": "current",
+    "maxAttempts": 2
+  },
+  "workflow": {
+    "implementation": {
+      "maxTurns": 100
+    }
+  }
+}

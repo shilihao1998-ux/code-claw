@@ -1,0 +1,11 @@
+config/app.json
+.DS_Store
+.idea/
+target/
+.claude/
+.sdd/
+.test-harness/
+Users/
+*.log
+*.pid
+.env

@@ -1,0 +1,67 @@
+version: 1
+
+project:
+  name: go-tiny-claw
+
+defaults:
+  sandbox: worktree
+  agent: codex
+  model: gpt-5.5-mini
+
+gates:
+  - tests
+
+stages:
+  - name: analyze
+    steps:
+      - id: inspect-auth-layout
+        goal: "阅读 go-tiny-claw 项目结构，找出命令入口、配置加载、provider 初始化、工具注册和执行链路，判断在哪里接入 JWT 最合适，并给出最小改动方案。"
+        role: architect
+        complexity: medium
+
+  - name: implement
+    steps:
+      - id: add-jwt-config
+        goal: "在现有配置结构中增加 JWT 所需配置项，例如密钥、签发者、过期时间，并保持与现有 config/app.json 风格一致。"
+        role: backend
+        complexity: medium
+        depends_on:
+          - inspect-auth-layout
+
+      - id: add-jwt-helpers
+        goal: "为 go-tiny-claw 增加 JWT 生成与校验的基础能力，优先封装为独立内部模块，避免污染现有 provider 和 tool 接口。"
+        role: backend
+        complexity: high
+        depends_on:
+          - add-jwt-config
+
+      - id: wire-auth-flow
+        goal: "把 JWT 校验能力接入主执行流程，例如为命令调用或后续服务化入口预留鉴权检查点，保持改动范围最小，不破坏当前默认运行路径。"
+        role: backend
+        complexity: high
+        depends_on:
+          - add-jwt-helpers
+
+      - id: add-tests
+        goal: "为 JWT 配置加载、令牌生成、令牌校验补充测试，至少覆盖成功签发、非法令牌和过期令牌三类场景。"
+        role: test
+        complexity: medium
+        depends_on:
+          - wire-auth-flow
+
+      - id: update-docs
+        goal: "更新 README 或相关说明文档，写清楚新增 JWT 配置项、基本使用方式，以及如何本地验证。"
+        role: docs
+        complexity: low
+        depends_on:
+          - wire-auth-flow
+
+  - name: verify
+    steps:
+      - id: verify-and-fix
+        goal: "运行测试并修复与本次 JWT 改动直接相关的问题，确保新增配置和 JWT 基础能力可用。"
+        role: qa
+        complexity: medium
+        depends_on:
+          - add-tests
+          - update-docs
